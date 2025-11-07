@@ -1,0 +1,150 @@
+<mujoco model="qmini">
+  <compiler angle="radian" meshdir="meshes"/>
+
+  <default>
+    <motor ctrlrange="-1 1" ctrllimited="true"/>
+    <joint type="hinge"/>
+  </default>
+
+  <asset>
+    <!-- Visual textures and materials -->
+    <texture type="skybox" builtin="gradient" rgb1="1 1 1" rgb2="1 1 1" width="800" height="800"/>
+    <texture type="2d" name="groundplane" builtin="checker" mark="edge" rgb1="1 1 1" rgb2="1 1 1" markrgb="0 0 0" width="300" height="300"/>
+    <material name="groundplane" texture="groundplane" texuniform="true" texrepeat="5 5" reflectance="0"/>
+    <texture type="skybox" builtin="gradient" rgb1=".4 .5 .6" rgb2="0 0 0" width="100" height="100"/>
+    <texture builtin="flat" height="1278" mark="cross" markrgb="1 1 1" name="texgeom" random="0.01" rgb1="0.8 0.6 0.4" rgb2="0.8 0.6 0.4" type="cube" width="127"/>
+    <texture name="texplane" builtin="checker" height="512" width="512" rgb1=".2 .3 .4" rgb2=".1 .15 .2" type="2d"/>
+    <material name="MatPlane" reflectance="0.5" shininess="0.01" specular="0.1" texrepeat="1 1" texture="texplane" texuniform="true"/>
+    <material name="geom" texture="texgeom" texuniform="true"/>
+    
+    <!-- Robot meshes -->
+    <mesh name="base_link" file="base_link.STL"/>
+    <mesh name="LL_hip_yaw" file="LL_hip_yaw.STL"/>
+    <mesh name="LL_hip_roll" file="LL_hip_roll.STL"/>
+    <mesh name="LL_hip_pitch" file="LL_hip_pitch.STL"/>
+    <mesh name="LL_knee" file="LL_knee.STL"/>
+    <mesh name="LL_ankle" file="LL_ankle.STL"/>
+    <mesh name="RL_hip_yaw" file="RL_hip_yaw.STL"/>
+    <mesh name="RL_hip_roll" file="RL_hip_roll.STL"/>
+    <mesh name="RL_hip_pitch" file="RL_hip_pitch.STL"/>
+    <mesh name="RL_knee" file="RL_knee.STL"/>
+    <mesh name="RL_ankle" file="RL_ankle.STL"/>
+  </asset>
+
+  <worldbody>
+    <!-- Ground plane -->
+    <geom name="floor" size="0 0 0.01" type="plane" material="groundplane" contype="1" conaffinity="0" priority="1" friction="0.6" condim="3"/>
+    
+    <!-- Lighting -->
+    <light diffuse=".5 .5 .5" pos="-3 -3 5" dir="3 3 -5" castshadow="true"/>
+    
+    <body name="base_link" pos="0 0 0.5">
+      <inertial pos="0.02 5.6E-05 -0.041502" mass="4.7754" diaginertia="0.026652 0.04973 0.049037"/>
+      <freejoint name="base_link"/>
+      <geom type="mesh" mesh="base_link" rgba="0.5 0.5 0.93 1.0"/>
+      
+      <!-- Left Leg -->
+      <body name="LL_hip_yaw" pos="0 0.055 0" quat="0.92388 0 0 0.38268">
+        <inertial pos="0.001558 -0.000796 -0.10656" mass="0.73407" diaginertia="0.001096 0.000691 0.000544"/>
+        <joint name="LL-joint1" type="hinge" axis="0 0 -1" range="-0.1 0.7"/>
+        <geom type="mesh" mesh="LL_hip_yaw" rgba="0.7 0.7 1.0 1.0"/>
+        
+        <body name="LL_hip_roll" pos="0 0.054 -0.1073">
+          <inertial pos="0.028723 -0.018625 1.5E-05" mass="0.072409" diaginertia="0.000148 5.7E-05 0.000112"/>
+          <joint name="LL-joint2" type="hinge" axis="1 0 0" range="-0.3 0.6"/>
+          <geom type="mesh" mesh="LL_hip_roll" rgba="0.7 0.7 1.0 1.0"/>
+          
+          <body name="LL_hip_pitch" pos="0.0165 0.028 0" quat="0.70711 0 0.70711 0">
+            <inertial pos="-0.040715 0.019181 -0.04067" mass="1.4071" diaginertia="0.003407 0.006531 0.00343"/>
+            <joint name="LL-joint3" type="hinge" axis="0 1 0" range="-2.1 0.0"/>
+            <geom type="mesh" mesh="LL_hip_pitch" rgba="0.7 0.7 1.0 1.0"/>
+            
+            <body name="LL_knee" pos="-0.081317 -0.0003 -0.081317" quat="0.81915 0 0.57358 0">
+              <inertial pos="0.048081 0.002331 -0.13228" mass="0.76749" diaginertia="0.001333 0.001852 0.000662"/>
+              <joint name="LL-joint4" type="hinge" axis="0 -1 0" range="-0.0 2.1"/>
+              <geom type="mesh" mesh="LL_knee" rgba="0.7 0.7 1.0 1.0"/>
+              
+              <body name="LL_ankle" pos="0.053013 0.0228 -0.14565" quat="0.74314 0 0.66913 0">
+                <inertial pos="0.013735 -0.006344 -0.045775" mass="0.2038" diaginertia="0.000225 0.000653 0.000505"/>
+                <joint name="LL-joint5" type="hinge" axis="0 1 0" range="-2.5 0.0"/>
+                <geom type="mesh" mesh="LL_ankle" rgba="0.5 0.5 0.93 1.0"/>
+                
+                <!-- Left foot contact points -->
+                <body name="auxiliary_LL_ankle_link1" pos="0.02 0.09 -0.08">
+                  <geom name="left_foot_contact1" type="sphere" size="0.01" rgba="0.5 0.5 0.93 1.0"/>
+                </body>
+                <body name="auxiliary_LL_ankle_link2" pos="0.02 -0.11 -0.08">
+                  <geom name="left_foot_contact2" type="sphere" size="0.01" rgba="0.5 0.5 0.93 1.0"/>
+                </body>
+                <body name="auxiliary_LL_ankle_link3" pos="0.12 -0.01 -0.08">
+                  <geom name="left_foot_contact3" type="sphere" size="0.01" rgba="0.5 0.5 0.93 1.0"/>
+                </body>
+                <body name="auxiliary_LL_ankle_link4" pos="-0.09 -0.01 -0.08">
+                  <geom name="left_foot_contact4" type="sphere" size="0.01" rgba="0.5 0.5 0.93 1.0"/>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+      
+      <!-- Right Leg -->
+      <body name="RL_hip_yaw" pos="0 -0.055 0" quat="0.92388 0 0 -0.38268">
+        <inertial pos="0.001558 -0.000796 -0.10656" mass="0.73407" diaginertia="0.001096 0.000691 0.000544"/>
+        <joint name="RL-joint1" type="hinge" axis="0 0 -1" range="-0.7 0.1"/>
+        <geom type="mesh" mesh="RL_hip_yaw" rgba="0.7 0.7 1.0 1.0"/>
+        
+        <body name="RL_hip_roll" pos="0 -0.054 -0.1073">
+          <inertial pos="0.028723 0.018625 1.5E-05" mass="0.072409" diaginertia="0.000148 5.7E-05 0.000112"/>
+          <joint name="RL-joint2" type="hinge" axis="1 0 0" range="-0.6 0.3"/>
+          <geom type="mesh" mesh="RL_hip_roll" rgba="0.7 0.7 1.0 1.0"/>
+          
+          <body name="RL_hip_pitch" pos="0.0165 -0.028 0" quat="0.70711 0 0.70711 0">
+            <inertial pos="-0.040715 -0.019181 -0.04067" mass="1.4071" diaginertia="0.003407 0.006531 0.00343"/>
+            <joint name="RL-joint3" type="hinge" axis="0 -1 0" range="0.0 2.1"/>
+            <geom type="mesh" mesh="RL_hip_pitch" rgba="0.7 0.7 1.0 1.0"/>
+            
+            <body name="RL_knee" pos="-0.081317 0.0003 -0.081317" quat="0.81915 0 0.57358 0">
+              <inertial pos="0.048081 -0.002331 -0.13228" mass="0.76749" diaginertia="0.001333 0.001852 0.000662"/>
+              <joint name="RL-joint4" type="hinge" axis="0 1 0" range="-2.1 0.0"/>
+              <geom type="mesh" mesh="RL_knee" rgba="0.7 0.7 1.0 1.0"/>
+              
+              <body name="RL_ankle" pos="0.053013 -0.0228 -0.14565" quat="0.74314 0 0.66913 0">
+                <inertial pos="0.013735 0.006344 -0.045775" mass="0.2038" diaginertia="0.000225 0.000653 0.000505"/>
+                <joint name="RL-joint5" type="hinge" axis="0 -1 0" range="0.0 2.5"/>
+                <geom type="mesh" mesh="RL_ankle" rgba="0.5 0.5 0.93 1.0"/>
+                
+                <!-- Right foot contact points -->
+                <body name="auxiliary_RL_ankle_link1" pos="0.02 0.09 -0.08">
+                  <geom name="right_foot_contact1" type="sphere" size="0.01" rgba="0.5 0.5 0.93 1.0"/>
+                </body>
+                <body name="auxiliary_RL_ankle_link2" pos="0.02 -0.11 -0.08">
+                  <geom name="right_foot_contact2" type="sphere" size="0.01" rgba="0.5 0.5 0.93 1.0"/>
+                </body>
+                <body name="auxiliary_RL_ankle_link3" pos="0.12 -0.01 -0.08">
+                  <geom name="right_foot_contact3" type="sphere" size="0.01" rgba="0.5 0.5 0.93 1.0"/>
+                </body>
+                <body name="auxiliary_RL_ankle_link4" pos="-0.09 -0.01 -0.08">
+                  <geom name="right_foot_contact4" type="sphere" size="0.01" rgba="0.5 0.5 0.93 1.0"/>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+
+  <actuator>
+    <motor name="LL-joint1_motor" joint="LL-joint1"/>
+    <motor name="LL-joint2_motor" joint="LL-joint2"/>
+    <motor name="LL-joint3_motor" joint="LL-joint3"/>
+    <motor name="LL-joint4_motor" joint="LL-joint4"/>
+    <motor name="LL-joint5_motor" joint="LL-joint5"/>
+    <motor name="RL-joint1_motor" joint="RL-joint1"/>
+    <motor name="RL-joint2_motor" joint="RL-joint2"/>
+    <motor name="RL-joint3_motor" joint="RL-joint3"/>
+    <motor name="RL-joint4_motor" joint="RL-joint4"/>
+    <motor name="RL-joint5_motor" joint="RL-joint5"/>
+  </actuator>
+</mujoco>
